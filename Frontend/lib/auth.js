@@ -3,7 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials"
 const API_URL = process.env.API_URL
 
 // Lê o campo "exp" (expiração, em segundos) de dentro de um JWT.
-function expiracaoToken(token) {
+function expiracaoDoToken(token) {
     const payload = JSON.parse(
         Buffer.from(token.split(".")[1], 'base64url').toString()
     )
@@ -13,7 +13,7 @@ function expiracaoToken(token) {
 // Usa o refresh token para pedir um novo access token ao Django.
 async function renovarAccessToken(token) {
     try {
-        const resposta = await fetch(`${API_URL}/token/refresh/`, {
+        const resposta = await fetch(`${API_URL}/auth/token/refresh/`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ refresh: token.refreshToken }),
@@ -42,13 +42,13 @@ export const authOptions = {
                 password: { label: "Senha", type: "password" },
             },
             // Chamado quando o formulário de login é enviado.
-            async authorize(credential) {
+            async authorize(credentials) {
                 // 1) Pede os tokens ao Django
-                const resposta = await fetch(`${API_URL}/token/`, {
+                const resposta = await fetch(`${API_URL}/auth/token/`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        usernmae: credentials.username,
+                        username: credentials.username,
                         password: credentials.password
                     })
                 })
@@ -57,8 +57,8 @@ export const authOptions = {
                 const tokens = await resposta.json()
 
                 // 2) Busca os dados do usuário com o access token recebido
-                const respostaMe = await fetch(`${API_URL}/me/`, {
-                    headers: { Authorization: `Bearer ${token.access}` }
+                const respostaMe = await fetch(`${API_URL}/auth/me/`, {
+                    headers: { Authorization: `Bearer ${tokens.access}` }
                 })
                 if (!respostaMe.ok) return null;
                 
@@ -82,7 +82,7 @@ export const authOptions = {
     session: { strategy: "jwt" },
 
     // Nossa própria página de login, em vez da página padrão do NextAuth
-    pages: { sigin: '/login' },
+    pages: { sigIn: '/login' },
 
     callbacks: {
         // Monta o token guardado no cookie (criptografado) da sessão.
@@ -95,7 +95,7 @@ export const authOptions = {
                     isStaff: user.isStaff,
                     accessToken: user.accessToken,
                     refreshToken: user.refreshToken,
-                    accessTokenExpires: expiracaoDoToken(user.acces.Token),
+                    accessTokenExpires: expiracaoDoToken(user.accessToken),
                 }
             }
 
@@ -109,10 +109,10 @@ export const authOptions = {
         },
 
         // Define o que fica disponível em useSession() / getServerSession()
-        async sessionStorage({ session, token }) {
+        async session({ session, token }) {
             session.user.username = token.username
-            user.isStaff = token.isStaff;
-            session .accessToken = token.accessToken;
+            session.user.isStaff = token.isStaff;
+            session.accessToken = token.accessToken;
             session.error = token.error;
             return session;
         },

@@ -13,7 +13,7 @@ urlpatterns = [
     path('produtos-vendidos/', produtos_vendidos, name='produtos_vendidos'),
     path('pedidos-abertos/', pedidos_abertos, name='pedidos_abertos'),
     path('pedidos/subtotal-pedidos/', subtotal_pedidos, name='subtotal_pedidos'),
-    path('auth/me/', MeView.as_view(), name='me'),
     path('auth/register/', RegisterView.as_view(), name='register'),
+    path('auth/me/', MeView.as_view(), name='me'),
     path('', include(router.urls)),
 ]

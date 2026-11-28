@@ -7,7 +7,7 @@ class UserSerializer(serializers.ModelSerializer):
     """Dados do usuário logado (nunca expõe a senha)."""
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'firstname']
+        fields = ['id', 'username', 'email', 'first_name']
         read_only_fields = fields
 
 class RegisterSerializer(serializers.ModelSerializer):

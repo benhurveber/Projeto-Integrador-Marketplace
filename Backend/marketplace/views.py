@@ -1,10 +1,13 @@
 from django.shortcuts import render
-from django.db.models import Sum, Avg, Max, Min
+from django.db.models import Sum, Avg, Max, Min, F, DecimalField
 from .models import Produto, Pedido, PerfilVendedor, ItemPedido
 from django.http import JsonResponse
-from .serializers import PedidoSerializer, ProdutoSerializer, PerfilVendedorSerializer, ItemPedidoSerializer
-from rest_framework import viewsets 
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
+from .serializers import PedidoSerializer, ProdutoSerializer, PerfilVendedorSerializer, ItemPedidoSerializer, UserSerializer, RegisterSerializer
+from rest_framework import viewsets, generics
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny
+from django.shortcuts import get_object_or_404
+from decimal import Decimal
+from django.db.models.functions import Coalesce
 
 # Create your views here.
 def estatisticas_produtos(request):
@@ -16,6 +19,24 @@ def estatisticas_produtos(request):
     )
 
     return JsonResponse(estatisticas)
+
+def subtotal_pedidos(request):
+    pedidos = Pedido.objects.annotate(
+        subtotal=Coalesce(
+            Sum(
+                F('itens_pedido__quantidade') * F('itens_pedido__produto__preco'),
+                output_field=DecimalField(max_digits=10, decimal_places=2)
+            ),
+            Decimal('00.00')
+        )
+    )
+
+    dados = [
+        {'pedido_id': pedido.id, "subtotal": pedido.subtotal.quantize(Decimal('0.01'))}
+         for pedido in pedidos
+         ]
+
+    return JsonResponse(dados, safe=False)
 
 def produtos_vendidos(request):
     produtos = Produto.objects.annotate(
@@ -36,7 +57,7 @@ def pedidos_abertos(request):
 class ProdutoViewSet(viewsets.ModelViewSet):
     queryset = Produto.objects.all()
     serializer_class = ProdutoSerializer    
-    #permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 class PerfilVendedorViewSet(viewsets.ModelViewSet):
     queryset = PerfilVendedor.objects.all()
@@ -50,3 +71,16 @@ class PedidoViewSet(viewsets.ModelViewSet):
 class ItemPedidoViewSet(viewsets.ModelViewSet):
     queryset = ItemPedido.objects.all()
     serializer_class = ItemPedidoSerializer
+
+class MeView(generics.RetrieveAPIView):
+    """GET /api/auth/me/ - retorna o usuário dono do token (rota protegida)."""
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user
+
+class RegisterView(generics.CreateAPIView):
+    """POST /api/auth/register/ - cria um novo usuário (rota pública)."""
+    serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]

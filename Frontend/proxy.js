@@ -12,5 +12,5 @@ export default withAuth({
 
 // Rotas protegidas
 export const config = {
-    matcher: ['/dashboard/:path*', '/perfil/:path*'],
+    matcher: ['/pedidos/:path*', '/perfil/:path*'],
 }

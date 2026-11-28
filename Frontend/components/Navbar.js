@@ -13,10 +13,10 @@ export default function Navbar() {
 
                 <div className="flex gap-4 text-sm">
                     <Link href='/' className="hover:underline">Início</Link>
-                    <Link href='/avisos' className="hover:underline">Avisos</Link>
+                    <Link href='/produtos' className="hover:underline">Produtos</Link>
                     {session && (
                         <>
-                            <Link href='/dashboard' className="hover:underline">Dashboard</Link>
+                            <Link href='/pedidos' className="hover:underline">Pedidos</Link>
                             <Link href='/perfil' className="hover:underline">Perfil</Link>
                         </>
                     )}

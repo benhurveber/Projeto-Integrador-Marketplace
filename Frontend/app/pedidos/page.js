@@ -1,6 +1,9 @@
 import { apiFetch } from "@/lib/api";
+import { authOptions } from "@/lib/auth";
+import { getServerSession } from "next-auth";
 import Link from "next/link";
-export const metada = {title: "Pedidos"}
+import { redirect } from "next/navigation";
+export const metadata = {title: "Pedidos"}
 
 function formatarData(dataApi) {
     const dataFormatada = new Date(dataApi).toLocaleDateString('pt-BR')
@@ -8,9 +11,16 @@ function formatarData(dataApi) {
 }
 
 export default async function PedidosPage() {
-    const pedidos = await apiFetch('/pedidos/');
-    const itensPedido = await apiFetch('/itens-pedido/')
-    const subtotais = await apiFetch('/pedidos/subtotal-pedidos/')
+    // Segunda chamada de proteção de proteção: verifica a sessão também no servidor
+    const session = await getServerSession(authOptions)
+    if (!session || session.error) redirect('/login?callbackUrl=/pedidos');
+
+    // Envia o acces token para as rotas protegidas do Django
+    const [pedidos, itensPedido, subtotais] = await Promise.all([
+        apiFetch('/pedidos/', session.accessToken),
+        apiFetch('/itens-pedido/', session.accessToken),
+        apiFetch('/pedidos/subtotal-pedidos/', session.accessToken)
+    ])
 
     return (
         <section>

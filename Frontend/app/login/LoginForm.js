@@ -8,7 +8,7 @@ export default function LoginForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
     // Página que o usuário tentou acessar antes de ser mandado para o login
-    const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+    const callbackUrl = searchParams.get('callbackUrl') || '/pedidos'
 
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
@@ -32,8 +32,14 @@ export default function LoginForm() {
             setErro('Usuário ou senha inválidos')
             return
         }
-        router.push(callbackUrl)
-        router.refresh()
+
+        // Ao acessar "Área restria" e realizar o login, não era possível ser redirecionado a página (como em um login do zero).
+        // Investigando descobri que seja porque talvez o servidor do Next se reaproveite do cache de redirecionamento, mas não tenho completa certa.
+        // Ao utilizar "window.location.href = callbackUrl" temos a simulação completa e por isso resolveria esse problema.
+
+        // router.push(callbackUrl)
+        // router.refresh()
+        window.location.href = callbackUrl
     }
 
     return (

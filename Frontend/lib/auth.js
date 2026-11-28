@@ -52,6 +52,7 @@ export const authOptions = {
                         password: credentials.password
                     })
                 })
+                console.log("TOKEN STATUS:", resposta.status)
                 if (!resposta.ok) return null; // null = credenciais inválidas
 
                 const tokens = await resposta.json()
@@ -60,6 +61,7 @@ export const authOptions = {
                 const respostaMe = await fetch(`${API_URL}/auth/me/`, {
                     headers: { Authorization: `Bearer ${tokens.access}` }
                 })
+                console.log("ME STATUS:", respostaMe.status)
                 if (!respostaMe.ok) return null;
                 
                 const usuario = await respostaMe.json()

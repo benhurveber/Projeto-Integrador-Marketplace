@@ -7,7 +7,7 @@ class UserSerializer(serializers.ModelSerializer):
     """Dados do usuário logado (nunca expõe a senha)."""
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'is_staff', 'date_joined']
         read_only_fields = fields
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -16,7 +16,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'firstname', 'password', 'password2']
+        fields = ['username', 'email', 'first_name', 'last_name', 'password', 'password2']
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:

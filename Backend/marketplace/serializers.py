@@ -46,9 +46,10 @@ class PedidoSerializer(serializers.ModelSerializer):
 
 class ProdutoSerializer(serializers.ModelSerializer):
     tags = TagSerializer(many=True, read_only=True)
+    tags_ids = serializers.PrimaryKeyRelatedField(many=True, queryset=Tag.objects.all(), write_only=True, source="tags")
     class Meta:
         model = Produto
-        fields = ['id', 'nome', 'descricao', 'preco', 'quantidade_estoque', 'tags']
+        fields = ['id', 'nome', 'descricao', 'preco', 'quantidade_estoque', 'tags', 'tags_ids']
 
 class PerfilVendedorSerializer(serializers.ModelSerializer):
     produtos = ProdutoSerializer(many=True, read_only=True)

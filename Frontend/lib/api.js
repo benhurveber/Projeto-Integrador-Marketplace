@@ -1,4 +1,4 @@
-const API_URL = process.env.API_URL
+export const API_URL = process.env.API_URL
 
 export async function apiFetch(caminho, accesToken) {
     const headers = {}

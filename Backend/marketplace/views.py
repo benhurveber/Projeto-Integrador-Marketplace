@@ -59,6 +59,9 @@ class ProdutoViewSet(viewsets.ModelViewSet):
     serializer_class = ProdutoSerializer    
     permission_classes = [IsAuthenticatedOrReadOnly]
 
+    def perform_create(self, serializer):
+        serializer.save(vendedor=self.request.user.perfil_vendedor)
+
 class PerfilVendedorViewSet(viewsets.ModelViewSet):
     queryset = PerfilVendedor.objects.all()
     serializer_class = PerfilVendedorSerializer

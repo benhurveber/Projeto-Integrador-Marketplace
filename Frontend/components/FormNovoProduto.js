@@ -10,7 +10,7 @@ export default function FormNovoProduto({ tags }) {
         <form action={criarProduto} className="space-y-3">
             <input name="nome" placeholder="Nome do produto" required
                 className="text-black w-full border rounded p-2 bg-white" />
-            <input name="descricao" placeholder="Descrição" required
+            <input name="descricao" type="textarea" placeholder="Descrição" required
                 className="text-black w-full border rounded p-2 bg-white" />
             <input name="preco" type="number" step="0.01" min="0" placeholder="Preço" required
                 className="text-black w-full border rounded p-2 bg-white" />

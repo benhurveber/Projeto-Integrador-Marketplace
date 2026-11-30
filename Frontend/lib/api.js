@@ -6,13 +6,16 @@ export async function apiFetch(caminho, accesToken) {
         headers.Authorization = `Bearer ${accesToken}`
     }
 
+    
     const resposta = await fetch(`${API_URL}${caminho}`, {
         headers,
         cache: "no-store"
     })
 
     if (!resposta.ok) {
-        throw new Error(`Erro ${resposta.status} ao acessar ${caminho}`)
+        const erro = new Error(`Erro ${resposta.status} ao acessar ${caminho}`)
+        erro.status = resposta.status
+        throw erro
     }
     return resposta.json()
 }

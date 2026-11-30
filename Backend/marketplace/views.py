@@ -1,8 +1,8 @@
 from django.shortcuts import render
 from django.db.models import Sum, Avg, Max, Min, F, DecimalField
-from .models import Produto, Pedido, PerfilVendedor, ItemPedido
+from .models import Produto, Pedido, PerfilVendedor, ItemPedido, Tag
 from django.http import JsonResponse
-from .serializers import PedidoSerializer, ProdutoSerializer, PerfilVendedorSerializer, ItemPedidoSerializer, UserSerializer, RegisterSerializer
+from .serializers import PedidoSerializer, ProdutoSerializer, PerfilVendedorSerializer, ItemPedidoSerializer, UserSerializer, RegisterSerializer, TagSerializer
 from rest_framework import viewsets, generics
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly, AllowAny
 from django.shortcuts import get_object_or_404
@@ -85,3 +85,7 @@ class RegisterView(generics.CreateAPIView):
     """POST /api/auth/register/ - cria um novo usuário (rota pública)."""
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+
+class TagViewSet(viewsets.ModelViewSet):
+    queryset = Tag.objects.all()
+    serializer_class = TagSerializer

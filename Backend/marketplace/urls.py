@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import estatisticas_produtos, produtos_vendidos, pedidos_abertos, subtotal_pedidos, ProdutoViewSet, PerfilVendedorViewSet, PedidoViewSet, ItemPedidoViewSet, MeView, RegisterView
+from .views import estatisticas_produtos, produtos_vendidos, pedidos_abertos, subtotal_pedidos, ProdutoViewSet, PerfilVendedorViewSet, PedidoViewSet, ItemPedidoViewSet, TagViewSet, MeView, RegisterView
 from rest_framework.routers import DefaultRouter
 
 router = DefaultRouter()
@@ -7,6 +7,7 @@ router.register(r'produtos', ProdutoViewSet, basename='produto')
 router.register(r'vendedores', PerfilVendedorViewSet, basename='vendedor')
 router.register(r'pedidos', PedidoViewSet, basename='pedido')
 router.register(r'itens-pedido', ItemPedidoViewSet, basename='item-pedido')
+router.register(r'tags', TagViewSet, basename='tag')
 
 urlpatterns = [
     path('estatisticas-produtos/', estatisticas_produtos, name='estatisticas_produtos'),
